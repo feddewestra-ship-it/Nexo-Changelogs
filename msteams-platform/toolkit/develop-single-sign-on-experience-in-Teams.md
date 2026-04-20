@@ -2,17 +2,17 @@
 title: Develop Single Sign-on Experience
 description: Learn how to develop single sign-on experience in Teams app using Microsoft 365 Agents Toolkit.
 ms.topic: reference
-ms.date: 12/17/2024
+ms.date: 04/15/2026
 ms.localizationpriority: medium
 ---
 
-# Enable single sign-on for Teams app
+# Enable single sign-on for Teams agent and app
 
-Microsoft Teams provides single sign-on (SSO) function for an app to obtain signed in Teams user token to access Microsoft Graph and other APIs. Microsoft 365 Agents Toolkit (previously known as Teams Toolkit) streamlines the process by incorporating certain Microsoft Entra workflows and integrations into straightforward, high-level APIs. As a result, you can effortlessly incorporate SSO capabilities into your Teams app. For more information, see [authenticate users in Microsoft Teams.](../concepts/authentication/authentication.md)
+Microsoft Teams enables single sign-on (SSO), allowing agents and apps to securely access the signed-in user’s token for Microsoft Graph and other APIs. The Microsoft 365 Agents Toolkit (formerly Teams Toolkit) simplifies this by abstracting Microsoft Entra workflows into high-level APIs, making it easy to add SSO to your Teams agents and app. For more information, see [authenticate users in Microsoft Teams.](../concepts/authentication/authentication.md)
 
 ## Key configurations
 
-To enable SSO, configure your Teams app as follows:
+To enable SSO, configure your Teams agent and app as follows:
 
 * **Microsoft Entra app manifest**: Ensure to define URIs, including the URI that identifies the Microsoft Entra authentication app and the redirect URI that returns the token.
 
@@ -20,7 +20,7 @@ To enable SSO, configure your Teams app as follows:
 
 * **Agents Toolkit configuration and infra files**: Ensure the necessary configurations are in place to enable SSO for your Teams app.
 
-* **SSO app information in Agents Toolkit configuration files**: Ensure the authentication app registers on the backend service and Agents Toolkit initiates it during the debugging or previewing of the Teams app.
+* **SSO app information in Agents Toolkit configuration files**: Ensure the auth app is registered with the backend service, and that the Agents Toolkit triggers it when debugging or previewing the Teams agent or app.
 
 # [Tab app](#tab/tab-app)
 
@@ -28,7 +28,7 @@ To enable SSO, configure your Teams app as follows:
 
 1. Download the Microsoft Entra app manifest [template](https://github.com/OfficeDev/microsoft-365-agents-toolkit/blob/dev/packages/fx-core/templates/plugins/resource/aad/manifest/tab/aad.manifest.template.json).
 
-1. Add the downloaded app manifest template code to `./aad.manifest.json` file. This allows you to customize different aspects of your app registration and update the manifest as required. For more information, see [app manifest](/entra/identity-platform/reference-app-manifest).
+1. Add the downloaded app manifest template code to `./aad.manifest.json` file of your agent or app project. This allows you to customize different aspects of your app registration and update the manifest as required. For more information, see [app manifest](/entra/identity-platform/reference-app-manifest).
 
 ## Update Teams app manifest
 
@@ -51,7 +51,7 @@ In the `./appPackages/manifest.json` file, add the following code:
 1. Locate your Agents Toolkit configuration files, such as `./m365agents.yml` and `./m365agents.local.yml`. Update the required configurations related to Microsoft Entra in these files.
 
 1. Add the `aadApp/create` action under `provision` in `./m365agents.yml` and `./m365agents.local.yml` to create new Microsoft Entra app used for SSO:
-  
+
     ```yaml
     - uses: aadApp/create
       with:
@@ -111,7 +111,7 @@ With the above changes implemented, your environment is prepared. You can now up
 
 ### Vanilla JavaScript
 
-For a tab app that doesn't uses React, use the following code as a basic example to obtain the SSO token:
+For a tab app that doesn't use React, use the following code as a basic example to obtain the SSO token:
 
 ```javascript
 function getSSOToken() {
@@ -152,7 +152,7 @@ To update your source code, follow these steps:
 
 For more information, see [SSO enabled tab app.](https://github.com/OfficeDev/microsoft-365-agents-toolkit-samples/tree/dev/hello-world-tab-with-backend)
 
-# [Bot/message extension app](#tab/message-extension-app)
+# [Bot or message extension app](#tab/message-extension-app)
 
 ## Create Microsoft Entra app manifest
 
@@ -200,7 +200,7 @@ For more information, see [SSO enabled tab app.](https://github.com/OfficeDev/mi
 1. Locate your Agents Toolkit configuration files, such as `./m365agents.yml` and `./m365agents.local.yml`. Update necessary configurations related to Microsoft Entra in these files.
 
 1. Add the following code `aadApp/create` under `provision` in `./m365agents.yml` and `./m365agents.local.yml` to create new Microsoft Entra apps used for SSO:
-  
+
     ```yaml
     - uses: aadApp/create
       with:
@@ -460,15 +460,14 @@ To use the `teamsFx` tab or bot template, follow these steps:
 
 ## Debug your app
 
-To debug your app, select the **F5** key. Agents Toolkit uses the Microsoft Entra manifest to register an SSO-enabled app. For more information, see [debug your Teams app locally.](debug-local.md)
+To debug your app, select the **F5** key. Agents Toolkit uses the Microsoft Entra manifest to register an SSO-enabled app. For more information, see [debug your Teams app locally](debug-local.md).
 
 ## Customize Microsoft Entra apps
 
-Teams [app manifest](/entra/identity-platform/reference-app-manifest) enables you to customize different aspects of your app registration. You can update the manifest as required.
+Teams [app manifest](/entra/identity-platform/reference-app-manifest) enables you to customize different aspects of your app registration. You can update the manifest as required. See [edit Microsoft Entra manifest](AAD-manifest-customization.md) to:
 
-To include additional API permissions to access your desired APIs, see [edit Microsoft Entra manifest](AAD-manifest-customization.md).
-
-To view your Microsoft Entra app in Azure portal, see [edit Microsoft Entra manifest](AAD-manifest-customization.md).
+* Include additional API permissions to access your desired APIs.
+* View your Microsoft Entra app in Azure portal.
 
 ## See also
 
