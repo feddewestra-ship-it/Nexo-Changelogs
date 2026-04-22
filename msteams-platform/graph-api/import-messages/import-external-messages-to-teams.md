@@ -5,7 +5,7 @@ ms.localizationpriority: high
 author: "vikasalmal"
 ms.topic: overview
 ms.owner: mehakagarwal
-ms.date: 04/01/2026
+ms.date: 04/22/2026
 ---
 
 # Import third-party platform messages to Teams using Microsoft Graph
@@ -14,9 +14,146 @@ With Microsoft Graph, you can migrate users' existing message history and data f
 
 ## Permissions
 
-| Scope name | Display name | Description | Type | Admin consent required | Entities/APIs covered |
-|---------- |-------------|-------------|------|----------------|-------------------------|
-| Teamwork.Migrate.All  | [Manage migration to Microsoft Teams](/graph/permissions-reference#teamworkmigrateall)| Creating and managing resources for migration to Teams. | **Application-only** | Yes            | POST /team             |
+As **prerequisites**, the application must have the following permissions:
+
+* For creating conversations
+
+<table>
+  <thead>
+    <tr>
+      <th>Task</th>
+      <th>Scope name</th>
+      <th>Display name</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <!-- Create Chat -->
+    <tr>
+      <td>Create Chat</td>
+      <td><code>Chat.Create</code></td>
+      <td>
+        <a href="/graph/permissions-reference#chatcreate">Create chats</a>
+      </td>
+      <td>
+        Allows the app to create chats without a signed-in user (application) or
+        create chats on behalf of the signed‑in user (delegated).
+      </td>
+    </tr>
+    <!-- Create Team : sub-rows -->
+    <tr>
+      <td rowspan="4">Create Team</td>
+      <td><code>Team.Create</code></td>
+      <td>
+        <a href="/graph/permissions-reference#teamcreate">Create teams</a>
+      </td>
+      <td>
+        Allows the app to create teams either without a signed‑in user (application)
+        or on behalf of the signed‑in user (delegated).
+      </td>
+    </tr>
+    <tr>
+      <td><code>Directory.ReadWrite.All</code></td>
+      <td>
+        <a href="/graph/permissions-reference#directoryreadwriteall">
+          Read and write directory data
+        </a>
+      </td>
+      <td>
+        Allows the app to read and write directory data (users and groups) in application
+        or delegated scenarios, but does not allow deleting users or groups, or resetting
+        user passwords.
+      </td>
+    </tr>
+    <tr>
+      <td><code>Group.ReadWrite.All</code></td>
+      <td>
+        <a href="/graph/permissions-reference#groupreadwriteall">
+          Read and write all groups
+        </a>
+      </td>
+      <td>
+        Allows the app to create and delete groups; read and update all group properties,
+        memberships, and conversations (application), and create groups; read group properties and memberships; allow group owners to manage groups and members to update group content (delegated).
+      </td>
+    </tr>
+    <tr>
+      <td><code>Teamwork.Migrate.All</code></td>
+      <td>
+        <a href="/graph/permissions-reference#teamworkmigrateall">
+          Migrate teamwork data
+        </a>
+      </td>
+      <td>
+        Allows the app to send chat and channel messages without a signed‑in user,
+        including specifying the sender, backdating messages, and posting to any chat
+        or channel in the organization.
+      </td>
+    </tr>
+</tr>
+    <!-- Create Channel : sub-rows -->
+    <tr>
+      <td rowspan="4">Create Channel</td>
+      <td><code>Channel.Create</code></td>
+      <td>
+        <a href="/graph/permissions-reference#channelcreate">Create channels</a>
+      </td>
+      <td>
+        Allows the app to create channels in any team, without a signed-in user (application) or on behalf of the signed-in user (delegated).
+      </td>
+    </tr>
+    <tr>
+      <td><code>Channel.Create.Group (RSC)</code></td>
+      <td>
+        <a href="/graph/permissions-reference##resource-specific-consent-rsc-permissions">
+          Create channels in this team
+        </a>
+      </td>
+      <td>
+        Allows the app to create channels in this team, without a signed-in user.
+      </td>
+    </tr>
+    <tr>
+      <td><code>Directory.ReadWrite.All</code></td>
+      <td>
+        <a href="/graph/permissions-reference#directoryreadwriteall">
+          Read and write directory data
+        </a>
+      </td>
+      <td>
+        Allows the app to read and write directory data (users and groups) in application
+        or delegated scenarios, but does not allow deleting users or groups, or resetting
+        user passwords.
+      </td>
+      <td><code>Group.ReadWrite.All</code></td>
+      <td>
+        <a href="/graph/permissions-reference#groupreadwriteall">
+          Read and write all groups
+        </a>
+      </td>
+      <td>
+        - Application: create and delete groups; read and update all group properties,
+        memberships, and conversations.<br><br>
+        - Delegated: create groups; read group properties and memberships; allow group
+        owners to manage groups and members to update group content.
+      </td>
+    </tr>
+    <tr>
+      <td><code>Teamwork.Migrate.All</code></td>
+      <td>
+        <a href="/graph/permissions-reference#teamworkmigrateall">
+          Migrate teamwork data
+        </a>
+      </td>
+      <td>
+        Allows the app to send chat and channel messages without a signed‑in user,
+        including specifying the sender, backdating messages, and posting to any chat
+        or channel in the organization.
+      </td>
+    </tr>
+  </tbody>
+</table>
+
 
 > [!NOTE]
 > Delegated authentication isn't supported.
@@ -77,8 +214,8 @@ You can import historical messages seamlessly into existing channels or chats by
 1. [Start migration](#step-1-start-migration)
 1. [Check migration status](#step-2-check-migration-status)
 1. [Import messages](#step-3-import-messages)
-1. [Complete migration mode](#step-4-complete-migration-mode)
-1. [Verify migration mode completion](#step-5-verify-migration-mode-completion)
+1. [Complete migration](#step-4-complete-migration)
+1. [Verify migration completion](#step-5-verify-migration-completion)
 
 ## Step 1: Start migration
 
@@ -295,7 +432,7 @@ Now you can import back-in-time messages by including the `createdDateTime` and 
 
 > [!NOTE]
 >
-> * The API doesn't support messages imported with a creation date and time earlier than the `createdDateTime` for the message thread.
+> * When importing messages, ensure that the `createdDateTime` of messages is later than the `createdDateTime` of the destination chat or channel.
 > * `createdDateTime` must be unique across messages in the same thread.
 > * `createdDateTime` supports timestamps with milliseconds precision. For example, if the incoming request message has `createdDateTime` set to *2020-09-16T05:50:31.0025302Z*, the API converts it to *2020-09-16T05:50:31.002Z* when ingesting the message.
 
@@ -437,7 +574,7 @@ HTTP/1.1 200 OK
 > [!div class="nextstepaction"]
 > [I ran into an issue](https://github.com/MicrosoftDocs/msteams-docs/issues/new?template=Doc-Feedback.yaml&title=%5BI+ran+into+an+issue%5D+Step+5%3A+Add+team+members&&author=%40AkJo&pageUrl=https%3A%2F%2Flearn.microsoft.com%2Fen-us%2Fmicrosoftteams%2Fplatform%2Fgraph-api%2Fimport-messages%2Fimport-external-messages-to-teams%23step-five-add-team-members&contentSourceUrl=https%3A%2F%2Fgithub.com%2FMicrosoftDocs%2Fmsteams-docs%2Fblob%2Fmain%2Fmsteams-platform%2Fgraph-api%2Fimport-messages%2Fimport-external-messages-to-teams.md&documentVersionIndependentId=ce77e760-90cf-e6b1-3cec-ae55ee50c33e&platformId=c9cc8ad3-6c28-7c8c-af03-219bbefa1d38&metadata=*%2BID%253A%2Be473e1f3-69f5-bcfa-bcab-54b098b59c80%2B%250A*%2BService%253A%2B%2A%2Amsteams%2A%2A)
 
-## Step 4: Complete migration mode
+## Step 4: Complete migration
 
 <!-- ### Complete new team and channel migration
 
@@ -499,7 +636,7 @@ Once you complete new team and channel migration, [verify migration mode complet
 > [!NOTE]
 > The `migrationMode` flag is currently available only in the beta version, not in V1. -->
 
-For existing channels or chats already in migration mode, use the `completeMigration` API to [mark the migration state as completed](/graph/api/channel-completemigration?view=graph-rest-beta&branch=pr-en-us-26836&tabs=http&preserve-view=true ). This process ensures that the channel or chat remains permanently available instead of being dropped after migration.
+For existing channels or chats already in migration mode, use the `completeMigration` API to [mark the migration state as completed](/graph/api/channel-completemigration?view=graph-rest-beta&branch=pr-en-us-26836&tabs=http&preserve-view=true ). Completing the migration is necessary to ensure that all the users of chat or channel see the same messages. Not completing the migration can result into inconsistent view of the chat or channel on Microsoft Teams clients.
 
 ### Request (complete existing channel migration)
 
@@ -543,7 +680,7 @@ To ensure that member A can see the 9 AM imported messages:
 1. Remove member A from the chat.
 1. Add member A with the `visibleHistoryStartDateTime` property set before 9 AM.
 
-## Step 5: Verify migration mode completion
+## Step 5: Verify migration completion
 
 Call [Get channel](/graph/api/channel-get?view=graph-rest-1.0&tabs=http&preserve-view=true) or
 [Get chat](/graph/api/chat-get?view=graph-rest-1.0&tabs=http&preserve-view=true) to verify that the `migrationMode` is marked as `Completed`.
